@@ -376,7 +376,9 @@
 
   let zone;
   try {
-    const json = atob(data.replace(/-/g,'+').replace(/_/g,'/'));
+    const b64 = data.replace(/-/g,'+').replace(/_/g,'/');
+    const padded = b64 + '='.repeat((4 - b64.length % 4) % 4);
+    const json = atob(padded);
     zone = JSON.parse(json);
   } catch(e) {
     document.getElementById('mainCard').innerHTML =
