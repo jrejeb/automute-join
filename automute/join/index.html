@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoMute — Join Zone</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --border: #1e1e2e;
+    --accent: #00e5a0;
+    --accent-dim: rgba(0,229,160,0.12);
+    --accent-glow: rgba(0,229,160,0.3);
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --red: #ff4466;
+    --green: #00e5a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-glow);
+    animation: pulse 2s ease infinite;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Zone info */
+  .zone-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .info-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .info-value {
+    font-size: 13px;
+    color: var(--text);
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  .info-value.mono {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  /* Schedule pills */
+  .schedule-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .pill {
+    background: var(--accent-dim);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* Download section */
+  .download-section {
+    text-align: center;
+  }
+
+  .download-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .download-label strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    margin-bottom: 10px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+  }
+
+  .btn-primary:hover {
+    background: #00ffb3;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px var(--accent-glow);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Already installed banner */
+  .installed-banner {
+    display: none;
+    background: var(--accent-dim);
+    border: 1px solid rgba(0,229,160,0.3);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  /* Error state */
+  .error-card {
+    background: rgba(255,68,102,0.08);
+    border: 1px solid rgba(255,68,102,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    color: var(--red);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 11px;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+
+  .footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">🔇</div>
+      <span class="logo-text">AutoMute</span>
+    </div>
+    <div class="tagline">Automatic phone silencing — powered by MadinaTek</div>
+  </div>
+
+  <div class="card" id="mainCard">
+    <div class="card-header">
+      <div class="status-dot"></div>
+      <div>
+        <div class="card-title" id="roomName">Loading zone...</div>
+        <div class="card-subtitle" id="orgName"></div>
+      </div>
+    </div>
+
+    <div class="zone-info" id="zoneInfo"></div>
+
+    <div class="divider"></div>
+
+    <div class="download-section">
+      <div class="installed-banner" id="installedBanner">
+        ✅ AutoMute is installed — opening app...
+      </div>
+      <p class="download-label">
+        <strong>Download AutoMute</strong> to automatically silence your phone
+        during scheduled sessions in this zone.
+      </p>
+      <a href="https://play.google.com/store/apps/details?id=com.example.automute_app"
+         class="btn btn-primary" id="androidBtn">
+        <span>📱</span> Get on Google Play
+      </a>
+      <a href="#" class="btn btn-secondary" id="iosBtn" style="opacity:0.5;pointer-events:none;">
+        <span>🍎</span> iOS — Coming Soon
+      </a>
+    </div>
+  </div>
+
+  <div class="footer">
+    Powered by <a href="https://madinatek.com">MadinaTek</a> ·
+    <a href="https://github.com/jrejeb">GitHub</a>
+  </div>
+
+</div>
+
+<script>
+// ─── Parse QR payload from URL ────────────────────────────────────────────────
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const data   = params.get('data');
+
+  if (!data) {
+    document.getElementById('mainCard').innerHTML =
+      '<div class="error-card">⚠️ No zone data found in this QR code.<br>Please scan again or contact your organizer.</div>';
+    return;
+  }
+
+  let zone;
+  try {
+    const json = atob(data.replace(/-/g,'+').replace(/_/g,'/'));
+    zone = JSON.parse(json);
+  } catch(e) {
+    document.getElementById('mainCard').innerHTML =
+      '<div class="error-card">⚠️ Invalid QR code format.<br>Please contact your organizer.</div>';
+    return;
+  }
+
+  // ── Populate zone info ───────────────────────────────────────────────────
+  document.getElementById('roomName').textContent = zone.room || 'AutoMute Zone';
+  document.getElementById('orgName').textContent  = zone.org  || '';
+
+  const info = document.getElementById('zoneInfo');
+
+  // Zone hash
+  info.innerHTML += row('ZONE ID', `<span class="mono">${zone.zone_id}</span>`);
+
+  // Schedule
+  if (zone.schedule && zone.schedule.length > 0) {
+    const pills = zone.schedule.map(s =>
+      `<span class="pill">${s.day} ${s.start}–${s.end}</span>`
+    ).join('');
+    info.innerHTML += row('SCHEDULE', `<div class="schedule-pills">${pills}</div>`);
+  }
+
+  // Expiry
+  if (zone.expires) {
+    info.innerHTML += row('VALID UNTIL', zone.expires);
+  }
+
+  // Location (if provided)
+  if (zone.lat && zone.lat !== 0) {
+    info.innerHTML += row('LOCATION', `${zone.lat.toFixed(4)}, ${zone.lng.toFixed(4)}`);
+  }
+
+  // ── Try deep link to open app if installed ───────────────────────────────
+  const deepLink = `automute://register?data=${encodeURIComponent(data)}`;
+  const appLink  = `intent://register?data=${encodeURIComponent(data)}#Intent;scheme=automute;package=com.example.automute_app;end`;
+
+  // On Android, try intent link
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (isAndroid) {
+    document.getElementById('androidBtn').href = appLink;
+    // Show installed banner briefly then fallback to store
+    setTimeout(() => {
+      document.getElementById('installedBanner').style.display = 'block';
+    }, 500);
+  }
+
+  document.title = `AutoMute — ${zone.room}`;
+
+  function row(label, value) {
+    return `<div class="info-row">
+      <span class="info-label">${label}</span>
+      <span class="info-value">${value}</span>
+    </div>`;
+  }
+})();
+</script>
+
+</body>
+</html>
